@@ -13,7 +13,16 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
+
+import java.util.Optional;
+
+import javafx.scene.chart.BarChart;
+import javafx.scene.chart.PieChart;
+import javafx.scene.chart.XYChart;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Controlador para el Panel de Administración del sistema.
@@ -61,6 +70,9 @@ public class AdminController {
     @FXML private TableColumn<Usuario, String> colUsrRol;
     @FXML private TableColumn<Usuario, Boolean> colUsrActivo;
 
+    @FXML private BarChart<String, Number> chartTarifas;
+    @FXML private PieChart chartUsuariosRol;
+
     private Usuario adminActual;
     private TarifaDAOImpl tarifaDAO;
     private UsuarioDAOImpl usuarioDAO;
@@ -71,6 +83,11 @@ public class AdminController {
     private final ObservableList<Tarifa> listaTarifas = FXCollections.observableArrayList();
     private final ObservableList<Usuario> listaUsuarios = FXCollections.observableArrayList();
 
+    /**
+     * Inicializa el panel de administración: instancia los DAOs, configura las
+     * tablas de tarifas y usuarios, carga los datos desde MySQL y registra
+     * los listeners de selección de filas.
+     */
     @FXML
     public void initialize() {
         try {
@@ -113,6 +130,11 @@ public class AdminController {
         }
     }
 
+    /**
+     * Asigna el administrador en sesión y muestra su nombre en la barra superior.
+     *
+     * @param usuario Objeto {@link Usuario} autenticado con rol ADMINISTRADOR.
+     */
     public void setUsuarioActual(Usuario usuario) {
         this.adminActual = usuario;
         if (usuario != null) {
@@ -120,31 +142,75 @@ public class AdminController {
         }
     }
 
+    /**
+     * Vincula las columnas de ambas tablas (tarifas y usuarios) con los getters
+     * de sus respectivos modelos mediante {@link PropertyValueFactory}.
+     */
     private void configurarTablas() {
-        colTarifaId.setCellValueFactory(c -> c.getValue().idProperty());
-        colTarifaTipo.setCellValueFactory(c -> c.getValue().tipoVehiculoProperty());
-        colTarifaHora.setCellValueFactory(c -> c.getValue().costoHoraProperty());
-        colTarifaFraccion.setCellValueFactory(c -> c.getValue().costoFraccionProperty());
-        colTarifaGracia.setCellValueFactory(c -> c.getValue().minutosGraciaProperty());
-        colTarifaPerdido.setCellValueFactory(c -> c.getValue().costoBoletoPerdidoProperty());
-        colTarifaActivo.setCellValueFactory(c -> c.getValue().activoProperty());
+        // PropertyValueFactory busca solo el método getXxx() del modelo, sin lambdas
+        colTarifaId.setCellValueFactory(new PropertyValueFactory<>("id"));
+        colTarifaTipo.setCellValueFactory(new PropertyValueFactory<>("tipoVehiculo"));
+        colTarifaHora.setCellValueFactory(new PropertyValueFactory<>("costoHora"));
+        colTarifaFraccion.setCellValueFactory(new PropertyValueFactory<>("costoFraccion"));
+        colTarifaGracia.setCellValueFactory(new PropertyValueFactory<>("minutosGracia"));
+        colTarifaPerdido.setCellValueFactory(new PropertyValueFactory<>("costoBoletoPerdido"));
+        colTarifaActivo.setCellValueFactory(new PropertyValueFactory<>("activo"));
         tblTarifas.setItems(listaTarifas);
 
-        colUsrId.setCellValueFactory(c -> c.getValue().idProperty());
-        colUsrNombre.setCellValueFactory(c -> c.getValue().nombreProperty());
-        colUsrUsername.setCellValueFactory(c -> c.getValue().usernameProperty());
-        colUsrRol.setCellValueFactory(c -> c.getValue().rolProperty());
-        colUsrActivo.setCellValueFactory(c -> c.getValue().activoProperty());
+        colUsrId.setCellValueFactory(new PropertyValueFactory<>("id"));
+        colUsrNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
+        colUsrUsername.setCellValueFactory(new PropertyValueFactory<>("username"));
+        colUsrRol.setCellValueFactory(new PropertyValueFactory<>("rol"));
+        colUsrActivo.setCellValueFactory(new PropertyValueFactory<>("activo"));
         tblUsuarios.setItems(listaUsuarios);
     }
 
+    /**
+     * Recarga desde la base de datos el catálogo de tarifas y la lista de usuarios,
+     * y refresca las gráficas del panel.
+     */
     private void cargarDatos() {
         listaTarifas.setAll(tarifaDAO.findAll());
         listaUsuarios.setAll(usuarioDAO.findAll());
+        actualizarGraficas();
+    }
+
+    /**
+     * Actualiza las gráficas del panel: costo por hora de cada tarifa activa
+     * (gráfica de barras) y número de usuarios por rol (gráfica de pastel).
+     */
+    private void actualizarGraficas() {
+        // 1. Gráfica de Barras: Costo por hora de tarifas activas
+        chartTarifas.getData().clear();
+        XYChart.Series<String, Number> serieTarifas = new XYChart.Series<>();
+        serieTarifas.setName("Tarifa por Hora");
+
+        for (Tarifa t : listaTarifas) {
+            if (t.isActivo()) {
+                serieTarifas.getData().add(new XYChart.Data<>(t.getTipoVehiculo(), t.getCostoHora()));
+            }
+        }
+        chartTarifas.getData().add(serieTarifas);
+
+        // 2. Gráfica de Pastel: Conteo de usuarios por Rol
+        Map<String, Integer> conteoRoles = new HashMap<>();
+        for (Usuario u : listaUsuarios) {
+            conteoRoles.put(u.getRol(), conteoRoles.getOrDefault(u.getRol(), 0) + 1);
+        }
+
+        ObservableList<PieChart.Data> datosPastel = FXCollections.observableArrayList();
+        for (Map.Entry<String, Integer> entry : conteoRoles.entrySet()) {
+            datosPastel.add(new PieChart.Data(entry.getKey() + " (" + entry.getValue() + ")", entry.getValue()));
+        }
+        chartUsuariosRol.setData(datosPastel);
     }
 
     // --- GESTIÓN DE TARIFAS (CU-05) ---
 
+    /**
+     * Valida los campos del formulario de tarifas y guarda una nueva tarifa
+     * o actualiza la seleccionada en la tabla (CU-05).
+     */
     @FXML
     private void handleGuardarTarifa() {
         try {
@@ -189,6 +255,43 @@ public class AdminController {
         }
     }
 
+    /**
+     * Elimina la tarifa seleccionada de la base de datos previa confirmación del administrador.
+     * Si existen restricciones de integridad referencial, sugiere desactivar la tarifa.
+     */
+    @FXML
+    private void handleEliminarTarifa() {
+        if (tarifaSeleccionada == null) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Selección Requerida",
+                    "Seleccione una tarifa de la tabla para eliminar.");
+            return;
+        }
+
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmacion.setTitle("Confirmar Eliminación de Tarifa");
+        confirmacion.setHeaderText("¿Eliminar permanentemente la tarifa '" + tarifaSeleccionada.getTipoVehiculo() + "'?");
+        confirmacion.setContentText("Costo por hora: $" + String.format("%.2f", tarifaSeleccionada.getCostoHora()) +
+                "\nEsta acción no se puede deshacer.");
+
+        Optional<ButtonType> respuesta = confirmacion.showAndWait();
+        if (respuesta.isPresent() && respuesta.get() == ButtonType.OK) {
+            if (tarifaDAO.delete(tarifaSeleccionada.getId())) {
+                lblEstado.setText("Tarifa eliminada: " + tarifaSeleccionada.getTipoVehiculo());
+                mostrarAlerta(Alert.AlertType.INFORMATION, "Tarifa Eliminada",
+                        "La tarifa fue eliminada correctamente del catálogo.");
+                limpiarFormularioTarifa();
+                cargarDatos();
+            } else {
+                mostrarAlerta(Alert.AlertType.ERROR, "No se puede eliminar",
+                        "No fue posible eliminar esta tarifa porque está vinculada a registros históricos.\n\n" +
+                                "Desmarca la casilla 'Tarifa Vigente / Activa' y presiona Guardar para ocultarla en caseta.");
+            }
+        }
+    }
+
+    /**
+     * Limpia el formulario de tarifas y deselecciona la fila activa de la tabla.
+     */
     @FXML
     private void limpiarFormularioTarifa() {
         tarifaSeleccionada = null;
@@ -203,6 +306,11 @@ public class AdminController {
 
     // --- GESTIÓN DE USUARIOS (RNF-02) ---
 
+    /**
+     * Valida los campos del formulario de usuarios y registra una cuenta nueva
+     * o actualiza la seleccionada. La contraseña se cifra con SHA-1 antes de
+     * persistirse (RNF-02).
+     */
     @FXML
     private void handleGuardarUsuario() {
         String nombre = txtNombreUsuario.getText().trim();
@@ -255,6 +363,53 @@ public class AdminController {
         cargarDatos();
     }
 
+    /**
+     * Elimina la cuenta del usuario seleccionado en la tabla, protegiendo la sesión
+     * activa del administrador y la integridad referencial con el historial de tickets.
+     */
+    @FXML
+    private void handleEliminarUsuario() {
+        if (usuarioSeleccionado == null) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Selección Requerida",
+                    "Seleccione un usuario de la tabla para eliminar.");
+            return;
+        }
+
+        // 1. Evitar que el administrador en sesión borre su propia cuenta
+        if (adminActual != null && usuarioSeleccionado.getId().equals(adminActual.getId())) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Operación No Permitida",
+                    "No puedes eliminar tu propia cuenta mientras tienes la sesión iniciada.");
+            return;
+        }
+
+        // 2. Solicitar confirmación explícita
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmacion.setTitle("Confirmar Eliminación de Usuario");
+        confirmacion.setHeaderText("¿Eliminar permanentemente al usuario '" + usuarioSeleccionado.getUsername() + "'?");
+        confirmacion.setContentText("Nombre: " + usuarioSeleccionado.getNombre() +
+                "\nRol: " + usuarioSeleccionado.getRol() +
+                "\n\nEsta acción no se puede deshacer.");
+
+        Optional<ButtonType> respuesta = confirmacion.showAndWait();
+        if (respuesta.isPresent() && respuesta.get() == ButtonType.OK) {
+            if (usuarioDAO.delete(usuarioSeleccionado.getId())) {
+                lblEstado.setText("Usuario eliminado: " + usuarioSeleccionado.getUsername());
+                mostrarAlerta(Alert.AlertType.INFORMATION, "Usuario Eliminado",
+                        "La cuenta fue eliminada correctamente.");
+                limpiarFormularioUsuario();
+                cargarDatos();
+            } else {
+                // Si MySQL bloquea el DELETE por llave foránea en la tabla 'tickets'
+                mostrarAlerta(Alert.AlertType.ERROR, "No se puede eliminar",
+                        "Este usuario tiene tickets asociados en el historial del estacionamiento.\n\n" +
+                                "Para revocar su acceso sin perder auditoría, desmarca la casilla 'Usuario Habilitado' y presiona Guardar.");
+            }
+        }
+    }
+
+    /**
+     * Limpia el formulario de usuarios y deselecciona la fila activa de la tabla.
+     */
     @FXML
     private void limpiarFormularioUsuario() {
         usuarioSeleccionado = null;
@@ -268,6 +423,10 @@ public class AdminController {
 
     // --- NAVEGACIÓN ---
 
+    /**
+     * Abre el módulo de caseta en modo administrador, conservando la sesión
+     * del usuario actual.
+     */
     @FXML
     private void handleAbrirCaseta() {
         try {
@@ -285,6 +444,9 @@ public class AdminController {
         }
     }
 
+    /**
+     * Cierra la sesión del administrador y regresa a la pantalla de login.
+     */
     @FXML
     private void handleCerrarSesion() {
         try {
@@ -300,6 +462,13 @@ public class AdminController {
         }
     }
 
+    /**
+     * Muestra un cuadro de diálogo de alerta al usuario.
+     *
+     * @param tipo    Tipo de alerta (INFORMATION, WARNING, ERROR, etc.).
+     * @param titulo  Título de la ventana del diálogo.
+     * @param mensaje Texto descriptivo del mensaje a mostrar.
+     */
     private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
         Alert alert = new Alert(tipo);
         alert.setTitle(titulo);

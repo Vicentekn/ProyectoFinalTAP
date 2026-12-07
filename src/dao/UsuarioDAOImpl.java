@@ -27,6 +27,15 @@ public class UsuarioDAOImpl extends GenericDAO<Usuario> implements UsuarioDAO {
         super(connection);
     }
 
+    /**
+     * Verifica las credenciales de un usuario aplicando hash SHA-1 a la contraseña
+     * ingresada y comparándola con la almacenada en la base de datos.
+     *
+     * @param username      Nombre de usuario ingresado en el formulario.
+     * @param passwordPlano Contraseña en texto plano.
+     * @return Objeto {@link Usuario} si las credenciales son válidas y la cuenta está activa;
+     *         {@code null} en caso contrario.
+     */
     @Override
     public Usuario autenticar(String username, String passwordPlano) {
         String sql = "SELECT * FROM usuarios WHERE username = ? AND password = ? AND activo = TRUE";
@@ -48,6 +57,13 @@ public class UsuarioDAOImpl extends GenericDAO<Usuario> implements UsuarioDAO {
         return null;
     }
 
+    /**
+     * Inserta un nuevo usuario en la base de datos cifrando su contraseña con SHA-1
+     * y recupera el ID autogenerado.
+     *
+     * @param u Objeto {@link Usuario} con los datos a persistir (password en texto plano).
+     * @return {@code true} si el registro fue exitoso.
+     */
     @Override
     public boolean save(Usuario u) {
         String sql = "INSERT INTO usuarios (nombre, username, password, rol, activo) VALUES (?, ?, ?, ?, ?)";
@@ -73,6 +89,12 @@ public class UsuarioDAOImpl extends GenericDAO<Usuario> implements UsuarioDAO {
         return false;
     }
 
+    /**
+     * Actualiza los datos de un usuario existente en la base de datos.
+     *
+     * @param u Objeto {@link Usuario} con los valores modificados.
+     * @return {@code true} si la actualización fue exitosa.
+     */
     @Override
     public boolean update(Usuario u) {
         String sql = "UPDATE usuarios SET nombre = ?, username = ?, password = ?, rol = ?, activo = ? WHERE id = ?";
@@ -90,6 +112,12 @@ public class UsuarioDAOImpl extends GenericDAO<Usuario> implements UsuarioDAO {
         }
     }
 
+    /**
+     * Elimina un usuario de la base de datos por su identificador.
+     *
+     * @param id Identificador único del usuario a eliminar.
+     * @return {@code true} si el registro fue eliminado.
+     */
     @Override
     public boolean delete(Long id) {
         String sql = "DELETE FROM usuarios WHERE id = ?";
@@ -102,22 +130,11 @@ public class UsuarioDAOImpl extends GenericDAO<Usuario> implements UsuarioDAO {
         }
     }
 
-    @Override
-    public Usuario findById(Long id) {
-        String sql = "SELECT * FROM usuarios WHERE id = ?";
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setLong(1, id);
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    return mapResultSetToEntity(rs);
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("Error SQL al buscar usuario por ID: " + e.getMessage());
-        }
-        return null;
-    }
-
+    /**
+     * Obtiene el listado completo de usuarios registrados en el sistema.
+     *
+     * @return Lista de todos los objetos {@link Usuario}.
+     */
     @Override
     public List<Usuario> findAll() {
         List<Usuario> lista = new ArrayList<>();
@@ -133,6 +150,13 @@ public class UsuarioDAOImpl extends GenericDAO<Usuario> implements UsuarioDAO {
         return lista;
     }
 
+    /**
+     * Convierte una fila del {@link ResultSet} en un objeto {@link Usuario}.
+     *
+     * @param rs Resultado de una consulta SQL sobre la tabla 'usuarios'.
+     * @return Objeto {@link Usuario} con los datos mapeados.
+     * @throws SQLException Si ocurre un error al leer las columnas.
+     */
     @Override
     protected Usuario mapResultSetToEntity(ResultSet rs) throws SQLException {
         Usuario u = new Usuario();

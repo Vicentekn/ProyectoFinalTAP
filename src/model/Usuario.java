@@ -1,27 +1,22 @@
 package model;
 
-import javafx.beans.property.*;
 import java.time.LocalDateTime;
 
 /**
- * Clase de entidad que representa a un usuario del sistema (Administrador, Operador o Auditor).
+ * Clase que representa a un usuario del sistema (Administrador, Operador o Auditor).
  *
- * Pertenece a la capa Modelo (MVC). Implementa propiedades observables de JavaFX
- * ({@link Property}) para permitir el enlace bidireccional y la actualización automática
- * en componentes visuales como {@code TableView}.
- *
- * @author Vicente Soto García
- * @version 1.0
+ * Es una clase modelo sencilla: solo tiene atributos privados,
+ * un constructor y sus métodos get/set de toda la vida.
  */
 public class Usuario {
 
-    // Atributos encapsulados mediante JavaFX Properties
-    private final LongProperty id;
-    private final StringProperty nombre;
-    private final StringProperty username;
-    private final StringProperty password;
-    private final StringProperty rol;
-    private final BooleanProperty activo;
+    // Atributos privados con sus getters y setters
+    private Long id;
+    private String nombre;
+    private String username;
+    private String password;
+    private String rol;
+    private boolean activo;
     private LocalDateTime fechaCreacion;
 
     /**
@@ -29,53 +24,63 @@ public class Usuario {
      * y asigna el rol operativo por omisión.
      */
     public Usuario() {
-        this(0L, "", "", "", "OPERADOR", true);
+        this.id = 0L;
+        this.nombre = "";
+        this.username = "";
+        this.password = "";
+        this.rol = "OPERADOR";
+        this.activo = true;
     }
 
-    /**
-     * Constructor parametrizado para instanciar un usuario con todos sus atributos principales.
-     *
-     * @param id       Identificador único en base de datos.
-     * @param nombre   Nombre completo del empleado o administrador.
-     * @param username Nombre de cuenta para inicio de sesión.
-     * @param password Contraseña (en texto plano antes de guardar o hash SHA-1 al recuperar).
-     * @param rol      Nivel de privilegios (ADMINISTRADOR, OPERADOR, AUDITOR).
-     * @param activo   Estado de habilitación de la cuenta en el sistema.
-     */
-    public Usuario(Long id, String nombre, String username, String password, String rol, boolean activo) {
-        this.id = new SimpleLongProperty(id);
-        this.nombre = new SimpleStringProperty(nombre);
-        this.username = new SimpleStringProperty(username);
-        this.password = new SimpleStringProperty(password);
-        this.rol = new SimpleStringProperty(rol);
-        this.activo = new SimpleBooleanProperty(activo);
+    // --- Getters y Setters ---
+
+    public Long getId() {
+        return id;
     }
 
-    // --- Métodos Getters, Setters y Propiedades Observables ---
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    public Long getId() { return id.get(); }
-    public void setId(Long id) { this.id.set(id); }
-    public LongProperty idProperty() { return id; }
+    public String getNombre() {
+        return nombre;
+    }
 
-    public String getNombre() { return nombre.get(); }
-    public void setNombre(String nombre) { this.nombre.set(nombre); }
-    public StringProperty nombreProperty() { return nombre; }
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
 
-    public String getUsername() { return username.get(); }
-    public void setUsername(String username) { this.username.set(username); }
-    public StringProperty usernameProperty() { return username; }
+    public String getUsername() {
+        return username;
+    }
 
-    public String getPassword() { return password.get(); }
-    public void setPassword(String password) { this.password.set(password); }
-    public StringProperty passwordProperty() { return password; }
+    public void setUsername(String username) {
+        this.username = username;
+    }
 
-    public String getRol() { return rol.get(); }
-    public void setRol(String rol) { this.rol.set(rol); }
-    public StringProperty rolProperty() { return rol; }
+    public String getPassword() {
+        return password;
+    }
 
-    public boolean isActivo() { return activo.get(); }
-    public void setActivo(boolean activo) { this.activo.set(activo); }
-    public BooleanProperty activoProperty() { return activo; }
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getRol() {
+        return rol;
+    }
+
+    public void setRol(String rol) {
+        this.rol = rol;
+    }
+
+    public boolean isActivo() {
+        return activo;
+    }
+
+    public void setActivo(boolean activo) {
+        this.activo = activo;
+    }
 
     public LocalDateTime getFechaCreacion() { return fechaCreacion; }
     public void setFechaCreacion(LocalDateTime fechaCreacion) { this.fechaCreacion = fechaCreacion; }

@@ -1,26 +1,20 @@
 package model;
 
-import javafx.beans.property.*;
-
 /**
- * Clase de entidad que representa la configuración de tarifas por tipo de vehículo.
+ * Clase que representa la configuración de tarifas por tipo de vehículo.
  *
- * Pertenece a la capa Modelo (MVC). Implementa JavaFX Properties para facilitar
- * su edición en tablas y formularios del Panel de Administración (CU-05) y sirve
- * como entrada de datos para las estrategias de cobro (Patrón Strategy).
- *
- * @author Vicente Soto García
- * @version 1.0
+ * Es una clase modelo sencilla con atributos normales y sus getters/setters.
+ * Se usa en el Panel de Administración y en las estrategias de cobro.
  */
 public class Tarifa {
 
-    private final LongProperty id;
-    private final StringProperty tipoVehiculo;
-    private final DoubleProperty costoHora;
-    private final DoubleProperty costoFraccion;
-    private final IntegerProperty minutosGracia;
-    private final DoubleProperty costoBoletoPerdido;
-    private final BooleanProperty activo;
+    private Long id;
+    private String tipoVehiculo;
+    private double costoHora;
+    private double costoFraccion;
+    private int minutosGracia;
+    private double costoBoletoPerdido;
+    private boolean activo;
 
     /**
      * Constructor por defecto con valores estándar de inicialización.
@@ -42,44 +36,72 @@ public class Tarifa {
      */
     public Tarifa(Long id, String tipoVehiculo, double costoHora, double costoFraccion,
                   int minutosGracia, double costoBoletoPerdido, boolean activo) {
-        this.id = new SimpleLongProperty(id);
-        this.tipoVehiculo = new SimpleStringProperty(tipoVehiculo);
-        this.costoHora = new SimpleDoubleProperty(costoHora);
-        this.costoFraccion = new SimpleDoubleProperty(costoFraccion);
-        this.minutosGracia = new SimpleIntegerProperty(minutosGracia);
-        this.costoBoletoPerdido = new SimpleDoubleProperty(costoBoletoPerdido);
-        this.activo = new SimpleBooleanProperty(activo);
+        this.id = id;
+        this.tipoVehiculo = tipoVehiculo;
+        this.costoHora = costoHora;
+        this.costoFraccion = costoFraccion;
+        this.minutosGracia = minutosGracia;
+        this.costoBoletoPerdido = costoBoletoPerdido;
+        this.activo = activo;
     }
 
-    // --- Getters, Setters y Propiedades Observables ---
+    // --- Getters y Setters ---
 
-    public Long getId() { return id.get(); }
-    public void setId(Long id) { this.id.set(id); }
-    public LongProperty idProperty() { return id; }
+    public Long getId() {
+        return id;
+    }
 
-    public String getTipoVehiculo() { return tipoVehiculo.get(); }
-    public void setTipoVehiculo(String tipoVehiculo) { this.tipoVehiculo.set(tipoVehiculo); }
-    public StringProperty tipoVehiculoProperty() { return tipoVehiculo; }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    public double getCostoHora() { return costoHora.get(); }
-    public void setCostoHora(double costoHora) { this.costoHora.set(costoHora); }
-    public DoubleProperty costoHoraProperty() { return costoHora; }
+    public String getTipoVehiculo() {
+        return tipoVehiculo;
+    }
 
-    public double getCostoFraccion() { return costoFraccion.get(); }
-    public void setCostoFraccion(double costoFraccion) { this.costoFraccion.set(costoFraccion); }
-    public DoubleProperty costoFraccionProperty() { return costoFraccion; }
+    public void setTipoVehiculo(String tipoVehiculo) {
+        this.tipoVehiculo = tipoVehiculo;
+    }
 
-    public int getMinutosGracia() { return minutosGracia.get(); }
-    public void setMinutosGracia(int minutosGracia) { this.minutosGracia.set(minutosGracia); }
-    public IntegerProperty minutosGraciaProperty() { return minutosGracia; }
+    public double getCostoHora() {
+        return costoHora;
+    }
 
-    public double getCostoBoletoPerdido() { return costoBoletoPerdido.get(); }
-    public void setCostoBoletoPerdido(double costoBoletoPerdido) { this.costoBoletoPerdido.set(costoBoletoPerdido); }
-    public DoubleProperty costoBoletoPerdidoProperty() { return costoBoletoPerdido; }
+    public void setCostoHora(double costoHora) {
+        this.costoHora = costoHora;
+    }
 
-    public boolean isActivo() { return activo.get(); }
-    public void setActivo(boolean activo) { this.activo.set(activo); }
-    public BooleanProperty activoProperty() { return activo; }
+    public double getCostoFraccion() {
+        return costoFraccion;
+    }
+
+    public void setCostoFraccion(double costoFraccion) {
+        this.costoFraccion = costoFraccion;
+    }
+
+    public int getMinutosGracia() {
+        return minutosGracia;
+    }
+
+    public void setMinutosGracia(int minutosGracia) {
+        this.minutosGracia = minutosGracia;
+    }
+
+    public double getCostoBoletoPerdido() {
+        return costoBoletoPerdido;
+    }
+
+    public void setCostoBoletoPerdido(double costoBoletoPerdido) {
+        this.costoBoletoPerdido = costoBoletoPerdido;
+    }
+
+    public boolean isActivo() {
+        return activo;
+    }
+
+    public void setActivo(boolean activo) {
+        this.activo = activo;
+    }
 
     /**
      * Permite que el objeto Tarifa se muestre de forma legible dentro de un ComboBox de JavaFX.

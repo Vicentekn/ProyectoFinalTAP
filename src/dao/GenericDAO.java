@@ -9,7 +9,7 @@ import java.util.List;
  * Clase abstracta base que define el contrato estándar de operaciones CRUD
  * (Crear, Leer, Actualizar, Eliminar) para cualquier entidad del sistema.
  *
- * REQUERIMIENTO TÉCNICO: Programación Genérica (<T>) y Patrón DAO.
+ * REQUERIMIENTO TÉCNICO: Programación Genérica ({@code <T>}) y Patrón DAO.
  * Justificación: El uso del parámetro de tipo genérico {@code <T>} permite reutilizar
  * la estructura de acceso a datos para múltiples modelos (Usuario, Ticket, Tarifa),
  * garantizando seguridad de tipos en tiempo de compilación y evitando código duplicado.
@@ -52,13 +52,6 @@ public abstract class GenericDAO<T> {
      * @return {@code true} si el registro fue eliminado correctamente.
      */
     public abstract boolean delete(Long id);
-
-    /**
-     * Recupera una entidad específica buscando por su identificador único.
-     * @param id Identificador único a buscar.
-     * @return La instancia de {@code T} encontrada, o {@code null} si no existe.
-     */
-    public abstract T findById(Long id);
 
     /**
      * Obtiene todos los registros almacenados de la entidad correspondiente.

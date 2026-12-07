@@ -2,7 +2,6 @@ package controller;
 
 import config.ConexionDB;
 import dao.TicketDAOImpl;
-import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -10,26 +9,27 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.stage.FileChooser;
+import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
 import model.Ticket;
 import model.Usuario;
 
-import java.io.File;
-import java.io.FileWriter;
-import java.io.PrintWriter;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
+
+import javafx.scene.chart.BarChart;
+import javafx.scene.chart.PieChart;
+import javafx.scene.chart.XYChart;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Controlador para el módulo de Auditoría y Reportes Financieros (CU-06).
  *
  * Pertenece a la capa Controlador (MVC). Permite al rol AUDITOR consultar
- * historiales operativos por rango de fechas, calcular ingresos totales
- * y exportar reportes en formato CSV compatible con hojas de cálculo.
+ * historiales operativos por rango de fechas y calcular ingresos totales.
  *
  * @author Vicente Soto García
  * @version 1.0
@@ -57,10 +57,17 @@ public class AuditoriaController {
     @FXML private TableColumn<Ticket, String> colMonto;
     @FXML private TableColumn<Ticket, String> colEstado;
 
+    @FXML private BarChart<String, Number> chartIngresosVehiculo;
+    @FXML private PieChart chartEstadosTickets;
+
     private TicketDAOImpl ticketDAO;
     private final ObservableList<Ticket> listaResultados = FXCollections.observableArrayList();
-    private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
 
+    /**
+     * Inicializa la vista de auditoría: instancia el DAO, configura la tabla,
+     * establece el rango de fechas por defecto (últimos 30 días) y ejecuta
+     * la primera consulta de reporte.
+     */
     @FXML
     public void initialize() {
         try {
@@ -81,28 +88,31 @@ public class AuditoriaController {
         }
     }
 
+    /**
+     * Asigna el usuario auditor en sesión y muestra su nombre en la barra superior.
+     *
+     * @param usuario Objeto {@link Usuario} autenticado en el sistema.
+     */
     public void setUsuarioActual(Usuario usuario) {
         if (usuario != null) {
             lblAuditorActivo.setText("Auditor en sesión: " + usuario.getNombre() + " (" + usuario.getRol() + ")");
         }
     }
 
+    /**
+     * Vincula las columnas del TableView con los getters del modelo {@link Ticket}
+     * mediante {@link PropertyValueFactory}.
+     */
     private void configurarTabla() {
-        colFolio.setCellValueFactory(c -> c.getValue().folioProperty());
-        colPlaca.setCellValueFactory(c -> c.getValue().placaProperty());
-        colTipo.setCellValueFactory(c -> c.getValue().tipoVehiculoProperty());
-        colCajon.setCellValueFactory(c -> c.getValue().cajonAsignadoProperty());
-        colIngreso.setCellValueFactory(c -> c.getValue().fechaIngresoFormateadaProperty());
-
-        colSalida.setCellValueFactory(c -> {
-            LocalDateTime sal = c.getValue().getFechaSalida();
-            return new SimpleStringProperty(sal != null ? sal.format(FMT) : "En curso");
-        });
-
-        colMonto.setCellValueFactory(c ->
-                new SimpleStringProperty(String.format("$%.2f", c.getValue().getMontoTotal())));
-
-        colEstado.setCellValueFactory(c -> c.getValue().estadoProperty());
+        // PropertyValueFactory busca solo el método getXxx() del modelo, sin lambdas
+        colFolio.setCellValueFactory(new PropertyValueFactory<>("folio"));
+        colPlaca.setCellValueFactory(new PropertyValueFactory<>("placa"));
+        colTipo.setCellValueFactory(new PropertyValueFactory<>("tipoVehiculo"));
+        colCajon.setCellValueFactory(new PropertyValueFactory<>("cajonAsignado"));
+        colIngreso.setCellValueFactory(new PropertyValueFactory<>("fechaIngresoFormateada"));
+        colSalida.setCellValueFactory(new PropertyValueFactory<>("fechaSalidaFormateada"));
+        colMonto.setCellValueFactory(new PropertyValueFactory<>("montoFormateado"));
+        colEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
         tblAuditoria.setItems(listaResultados);
     }
 
@@ -145,43 +155,48 @@ public class AuditoriaController {
         lblTotalPagados.setText(String.valueOf(ticketsPagados));
         lblTotalRegistros.setText(String.valueOf(resultados.size()));
         lblEstado.setText("Consulta completada: " + resultados.size() + " registros encontrados.");
+
+        actualizarGraficasAuditoria(resultados);
     }
 
     /**
-     * Exporta los resultados visibles en la tabla a un archivo CSV (Excel) mediante FileChooser.
+     * Actualiza las gráficas de la vista con los resultados de la consulta:
+     * ingresos por tipo de vehículo (barras) y conteo de tickets por estado (pastel).
+     *
+     * @param resultados Lista de tickets obtenidos del reporte filtrado.
      */
-    @FXML
-    private void handleExportarCSV() {
-        if (listaResultados.isEmpty()) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Sin Datos", "No hay registros en la tabla para exportar.");
-            return;
-        }
+    private void actualizarGraficasAuditoria(List<Ticket> resultados) {
+        Map<String, Double> ingresosPorTipo = new HashMap<>();
+        Map<String, Integer> conteoEstados = new HashMap<>();
 
-        FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Guardar Reporte de Auditoría");
-        fileChooser.setInitialFileName("Reporte_Estacionamiento_" + LocalDate.now() + ".csv");
-        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Archivo CSV (*.csv)", "*.csv"));
-
-        File archivo = fileChooser.showSaveDialog(tblAuditoria.getScene().getWindow());
-        if (archivo != null) {
-            try (PrintWriter writer = new PrintWriter(new FileWriter(archivo))) {
-                writer.println("FOLIO,PLACA,TIPO_VEHICULO,CAJON,FECHA_INGRESO,FECHA_SALIDA,MONTO_MXN,ESTADO");
-                for (Ticket t : listaResultados) {
-                    String fIng = (t.getFechaIngreso() != null) ? t.getFechaIngreso().format(FMT) : "";
-                    String fSal = (t.getFechaSalida() != null) ? t.getFechaSalida().format(FMT) : "EN_CURSO";
-                    writer.printf("%s,%s,%s,%d,%s,%s,%.2f,%s%n",
-                            t.getFolio(), t.getPlaca(), t.getTipoVehiculo(),
-                            t.getCajonAsignado(), fIng, fSal, t.getMontoTotal(), t.getEstado());
-                }
-                lblEstado.setText("Reporte exportado exitosamente en: " + archivo.getAbsolutePath());
-                mostrarAlerta(Alert.AlertType.INFORMATION, "Exportación Exitosa",
-                        "El reporte financiero se guardó en:\n" + archivo.getAbsolutePath());
-            } catch (Exception e) {
-                mostrarAlerta(Alert.AlertType.ERROR, "Error al Exportar", "No se pudo escribir el archivo: " + e.getMessage());
+        for (Ticket t : resultados) {
+            conteoEstados.put(t.getEstado(), conteoEstados.getOrDefault(t.getEstado(), 0) + 1);
+            if ("PAGADO".equalsIgnoreCase(t.getEstado())) {
+                ingresosPorTipo.put(t.getTipoVehiculo(),
+                        ingresosPorTipo.getOrDefault(t.getTipoVehiculo(), 0.0) + t.getMontoTotal());
             }
         }
+
+        // 1. Gráfica de Barras: Ingresos por Tipo de Vehículo
+        chartIngresosVehiculo.getData().clear();
+        XYChart.Series<String, Number> serieIngresos = new XYChart.Series<>();
+        serieIngresos.setName("Ingresos");
+        for (Map.Entry<String, Double> entry : ingresosPorTipo.entrySet()) {
+            serieIngresos.getData().add(new XYChart.Data<>(entry.getKey(), entry.getValue()));
+        }
+        chartIngresosVehiculo.getData().add(serieIngresos);
+
+        // 2. Gráfica de Pastel: Tickets por Estado
+        ObservableList<PieChart.Data> datosPastel = FXCollections.observableArrayList();
+        for (Map.Entry<String, Integer> entry : conteoEstados.entrySet()) {
+            datosPastel.add(new PieChart.Data(entry.getKey() + " (" + entry.getValue() + ")", entry.getValue()));
+        }
+        chartEstadosTickets.setData(datosPastel);
     }
 
+    /**
+     * Cierra la sesión del auditor y regresa a la pantalla de login.
+     */
     @FXML
     private void handleCerrarSesion() {
         try {
@@ -197,6 +212,13 @@ public class AuditoriaController {
         }
     }
 
+    /**
+     * Muestra un cuadro de diálogo de alerta al usuario.
+     *
+     * @param tipo    Tipo de alerta (INFORMATION, WARNING, ERROR, etc.).
+     * @param titulo  Título de la ventana del diálogo.
+     * @param mensaje Texto descriptivo del mensaje a mostrar.
+     */
     private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
         Alert alert = new Alert(tipo);
         alert.setTitle(titulo);

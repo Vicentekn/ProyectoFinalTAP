@@ -13,6 +13,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
 
 import java.time.LocalDateTime;
@@ -109,11 +110,11 @@ public class CasetaController {
      * Vincula las columnas del TableView con las JavaFX Properties del modelo {@link Ticket}.
      */
     private void configurarTabla() {
-        colFolio.setCellValueFactory(cell -> cell.getValue().folioProperty());
-        colPlaca.setCellValueFactory(cell -> cell.getValue().placaProperty());
-        colTipo.setCellValueFactory(cell -> cell.getValue().tipoVehiculoProperty());
-        colCajon.setCellValueFactory(cell -> cell.getValue().cajonAsignadoProperty());
-        colIngreso.setCellValueFactory(cell -> cell.getValue().fechaIngresoFormateadaProperty());
+        colFolio.setCellValueFactory(new PropertyValueFactory<>("folio"));
+        colPlaca.setCellValueFactory(new PropertyValueFactory<>("placa"));
+        colTipo.setCellValueFactory(new PropertyValueFactory<>("tipoVehiculo"));
+        colCajon.setCellValueFactory(new PropertyValueFactory<>("cajonAsignado"));
+        colIngreso.setCellValueFactory(new PropertyValueFactory<>("fechaIngresoFormateada"));
         tblTicketsActivos.setItems(listaTicketsActivos);
     }
 

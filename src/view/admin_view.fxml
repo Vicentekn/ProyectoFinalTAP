@@ -4,6 +4,10 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
+<?import javafx.scene.chart.PieChart?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
 <BorderPane prefHeight="660.0" prefWidth="1020.0" style="-fx-background-color: #f4f6f9;"
             xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
@@ -76,6 +80,9 @@
                                                 <Button onAction="#handleGuardarTarifa" maxWidth="Infinity" HBox.hgrow="ALWAYS"
                                                         style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;"
                                                         text="Guardar / Actualizar" />
+                                                <Button onAction="#handleEliminarTarifa"
+                                                        style="-fx-background-color: #c0392b; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;"
+                                                        text="Eliminar" />
                                                 <Button onAction="#limpiarFormularioTarifa"
                                                         style="-fx-background-color: #7f8c8d; -fx-text-fill: white; -fx-cursor: hand;"
                                                         text="Limpiar" />
@@ -144,6 +151,9 @@
                                                 <Button onAction="#handleGuardarUsuario" maxWidth="Infinity" HBox.hgrow="ALWAYS"
                                                         style="-fx-background-color: #2980b9; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;"
                                                         text="Guardar Usuario" />
+                                                <Button onAction="#handleEliminarUsuario"
+                                                        style="-fx-background-color: #c0392b; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;"
+                                                        text="Eliminar" />
                                                 <Button onAction="#limpiarFormularioUsuario"
                                                         style="-fx-background-color: #7f8c8d; -fx-text-fill: white; -fx-cursor: hand;"
                                                         text="Limpiar" />
@@ -169,6 +179,38 @@
                                                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
                                             </columnResizePolicy>
                                         </TableView>
+                                    </children>
+                                </VBox>
+                            </children>
+                        </HBox>
+                    </content>
+                </Tab>
+                <!-- PESTAÑA 3: GRÁFICAS ESTADÍSTICAS -->
+                <Tab text="3. Estadísticas del Sistema">
+                    <content>
+                        <HBox spacing="20.0">
+                            <padding>
+                                <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                            </padding>
+                            <children>
+                                <!-- Gráfica de Barras: Tarifas por Vehículo -->
+                                <VBox HBox.hgrow="ALWAYS" style="-fx-background-color: white; -fx-padding: 15; -fx-background-radius: 6; -fx-border-color: #dcdde1;">
+                                    <children>
+                                        <BarChart fx:id="chartTarifas" title="Costo por Hora según Tipo de Vehículo" legendVisible="false" VBox.vgrow="ALWAYS">
+                                            <xAxis>
+                                                <CategoryAxis label="Tipo de Vehículo" />
+                                            </xAxis>
+                                            <yAxis>
+                                                <NumberAxis label="Costo por Hora ($ MXN)" />
+                                            </yAxis>
+                                        </BarChart>
+                                    </children>
+                                </VBox>
+
+                                <!-- Gráfica de Pastel: Usuarios por Rol -->
+                                <VBox HBox.hgrow="ALWAYS" style="-fx-background-color: white; -fx-padding: 15; -fx-background-radius: 6; -fx-border-color: #dcdde1;">
+                                    <children>
+                                        <PieChart fx:id="chartUsuariosRol" title="Distribución de Usuarios por Rol" legendSide="BOTTOM" VBox.vgrow="ALWAYS" />
                                     </children>
                                 </VBox>
                             </children>

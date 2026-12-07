@@ -40,11 +40,6 @@ CREATE TABLE IF NOT EXISTS tickets (
     FOREIGN KEY (usuario_salida_id) REFERENCES usuarios(id)
     );
 
--- INSERTAR DATOS INICIALES DE PRUEBA
--- Las contraseñas se insertan encriptadas con SHA1('clave123')
--- Hash de 'admin123' -> 7c4a8d09ca3762af61e59520943dc26494f8941b
--- Hash de 'caseta123' -> 40bd001563085fc35165329ea1ff5c5ecbdbbeef
-
 INSERT INTO usuarios (nombre, username, password, rol) VALUES
     ('Vicente Soto (Admin)', 'admin', SHA1('admin123'), 'ADMINISTRADOR'),
     ('Operador Caseta 1', 'operador', SHA1('caseta123'), 'OPERADOR'),

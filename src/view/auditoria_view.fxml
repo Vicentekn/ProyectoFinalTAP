@@ -4,6 +4,10 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.PieChart?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.chart.CategoryAxis?>
 <BorderPane prefHeight="660.0" prefWidth="1050.0" style="-fx-background-color: #f4f6f9;"
             xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
@@ -55,11 +59,6 @@
                                 style="-fx-background-color: #2980b9; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 7 15; -fx-cursor: hand;"
                                 text="Generar Consulta" />
 
-                        <Region HBox.hgrow="ALWAYS" />
-
-                        <Button onAction="#handleExportarCSV"
-                                style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 7 15; -fx-cursor: hand;"
-                                text="Exportar Reporte CSV" />
                     </children>
                 </HBox>
 
@@ -89,22 +88,59 @@
                     </children>
                 </HBox>
 
-                <!-- TABLA DE AUDITORÍA -->
-                <TableView fx:id="tblAuditoria" VBox.vgrow="ALWAYS">
-                    <columns>
-                        <TableColumn fx:id="colFolio" prefWidth="150.0" text="Folio" />
-                        <TableColumn fx:id="colPlaca" prefWidth="100.0" text="Placa" />
-                        <TableColumn fx:id="colTipo" prefWidth="110.0" text="Vehículo" />
-                        <TableColumn fx:id="colCajon" prefWidth="70.0" text="Cajón" />
-                        <TableColumn fx:id="colIngreso" prefWidth="150.0" text="Fecha Ingreso" />
-                        <TableColumn fx:id="colSalida" prefWidth="150.0" text="Fecha Salida" />
-                        <TableColumn fx:id="colMonto" prefWidth="105.0" text="Monto ($)" />
-                        <TableColumn fx:id="colEstado" prefWidth="135.0" text="Estado" />
-                    </columns>
-                    <columnResizePolicy>
-                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
-                    </columnResizePolicy>
-                </TableView>
+                <!-- PESTAÑAS DE RESULTADOS: TABLA Y GRÁFICAS -->
+                <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+                    <tabs>
+                        <!-- Pestaña 1: Tabla Detallada -->
+                        <Tab text="Detalle de Registros">
+                            <content>
+                                <TableView fx:id="tblAuditoria">
+                                    <columns>
+                                        <TableColumn fx:id="colFolio" prefWidth="150.0" text="Folio" />
+                                        <TableColumn fx:id="colPlaca" prefWidth="100.0" text="Placa" />
+                                        <TableColumn fx:id="colTipo" prefWidth="110.0" text="Vehículo" />
+                                        <TableColumn fx:id="colCajon" prefWidth="70.0" text="Cajón" />
+                                        <TableColumn fx:id="colIngreso" prefWidth="150.0" text="Fecha Ingreso" />
+                                        <TableColumn fx:id="colSalida" prefWidth="150.0" text="Fecha Salida" />
+                                        <TableColumn fx:id="colMonto" prefWidth="105.0" text="Monto ($)" />
+                                        <TableColumn fx:id="colEstado" prefWidth="135.0" text="Estado" />
+                                    </columns>
+                                    <columnResizePolicy>
+                                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                                    </columnResizePolicy>
+                                </TableView>
+                            </content>
+                        </Tab>
+
+                        <!-- Pestaña 2: Gráficas Financieras -->
+                        <Tab text="Gráficas Financieras">
+                            <content>
+                                <HBox spacing="20.0" style="-fx-padding: 15;">
+                                    <children>
+                                        <VBox HBox.hgrow="ALWAYS" style="-fx-background-color: white; -fx-padding: 10; -fx-border-color: #dcdde1;">
+                                            <children>
+                                                <BarChart fx:id="chartIngresosVehiculo" title="Ingresos Recaudados por Tipo de Vehículo" legendVisible="false" VBox.vgrow="ALWAYS">
+                                                    <xAxis>
+                                                        <CategoryAxis label="Tipo de Vehículo" />
+                                                    </xAxis>
+                                                    <yAxis>
+                                                        <NumberAxis label="Ingresos ($ MXN)" />
+                                                    </yAxis>
+                                                </BarChart>
+                                            </children>
+                                        </VBox>
+
+                                        <VBox HBox.hgrow="ALWAYS" style="-fx-background-color: white; -fx-padding: 10; -fx-border-color: #dcdde1;">
+                                            <children>
+                                                <PieChart fx:id="chartEstadosTickets" title="Proporción de Tickets por Estado" legendSide="BOTTOM" VBox.vgrow="ALWAYS" />
+                                            </children>
+                                        </VBox>
+                                    </children>
+                                </HBox>
+                            </content>
+                        </Tab>
+                    </tabs>
+                </TabPane>
             </children>
         </VBox>
     </center>
